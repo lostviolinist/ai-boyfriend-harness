@@ -1,0 +1,7 @@
+title = "AI Boyfriend Harness"
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Documented placeholder values"
+paths = ['''\.env\.example$''']

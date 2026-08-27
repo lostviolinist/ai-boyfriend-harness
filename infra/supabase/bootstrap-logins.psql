@@ -1,0 +1,17 @@
+\set ON_ERROR_STOP on
+\prompt -s 'Runtime database password: ' runtime_password
+\prompt -s 'Migration database password: ' migration_password
+
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname='companion_app') then
+    create role companion_app login;
+  end if;
+  if not exists (select 1 from pg_roles where rolname='companion_migrate') then
+    create role companion_migrate login;
+  end if;
+end $$;
+
+alter role companion_app password :'runtime_password';
+alter role companion_migrate password :'migration_password';
+grant companion_runtime to companion_app;
+grant companion_migrator to companion_migrate;

@@ -1,0 +1,40 @@
+services:
+  companion:
+    image: ${COMPANION_IMAGE:?Set COMPANION_IMAGE to a pinned release tag or digest}
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      HOST: 127.0.0.1
+      PORT: 3210
+      DATABASE_URL_FILE: /run/secrets/database_url
+      MASTER_KEY_FILE: /run/secrets/master_key
+      INSTALLATION_ID: ${INSTALLATION_ID:?Set INSTALLATION_ID}
+      KEY_VERSION: ${KEY_VERSION:-1}
+      CHAT_MODEL: ${CHAT_MODEL:?Set CHAT_MODEL}
+      UTILITY_MODEL: ${UTILITY_MODEL:?Set UTILITY_MODEL}
+      MAX_DAILY_SPEND_USD: ${MAX_DAILY_SPEND_USD:-2}
+    network_mode: host
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    secrets:
+      - database_url
+      - master_key
+    deploy:
+      resources:
+        limits:
+          memory: 800M
+    logging:
+      driver: journald
+      options:
+        tag: ai-boyfriend-harness
+
+secrets:
+  database_url:
+    file: /opt/companion/secrets/database_url
+  master_key:
+    file: /opt/companion/secrets/master_key

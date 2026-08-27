@@ -1,0 +1,35 @@
+#cloud-config
+package_update: true
+packages: [ca-certificates, curl, fail2ban]
+write_files:
+  - path: /etc/systemd/journald.conf.d/companion-retention.conf
+    permissions: '0644'
+    content: |
+      [Journal]
+      MaxRetentionSec=14day
+      SystemMaxUse=200M
+users:
+  - name: companion-admin
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys: []
+runcmd:
+  - install -m 0755 -d /etc/apt/keyrings
+  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  - chmod a+r /etc/apt/keyrings/docker.asc
+  - echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" > /etc/apt/sources.list.d/docker.list
+  - curl -fsSL https://tailscale.com/install.sh | sh
+  - apt-get update
+  - apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  - systemctl enable --now docker fail2ban tailscaled
+  - systemctl restart systemd-journald
+  - install -d -m 0750 -o root -g root /opt/companion/secrets
+  - install -d -m 0755 -o root -g root /opt/companion/app
+  - usermod -aG docker companion-admin
+  - sysctl -w vm.swappiness=10
+  - fallocate -l 1G /swapfile
+  - chmod 600 /swapfile
+  - mkswap /swapfile
+  - swapon /swapfile
+  - echo '/swapfile none swap sw 0 0' >> /etc/fstab

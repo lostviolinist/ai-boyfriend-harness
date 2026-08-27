@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+dist
+coverage
+.env*
+work
+outputs
+infra
+docs
+**/*.test.ts
