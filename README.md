@@ -63,9 +63,11 @@ Set `TEST_DATABASE_URL` to a disposable PostgreSQL 17 database to include schema
 3. Use the runtime role's **session-mode** Supavisor string on port 5432. Supabase recommends this mode for a persistent app on an IPv4 host; see [connection modes](https://supabase.com/docs/guides/database/connecting-to-postgres).
 4. Apply `infra/digitalocean` with Terraform. `admin_cidr` temporarily permits initial SSH from one known IP. The Droplet has no public web ingress.
 5. SSH once, run `sudo tailscale up --ssh`, verify Tailscale SSH, set `admin_cidr=""`, and apply Terraform again. This closes public SSH at the DigitalOcean firewall.
-6. Put the runtime database URL and one generated 32-byte master key in `/opt/companion/secrets/database_url` and `/opt/companion/secrets/master_key`, owned by root and mode `0400`. Save the master key separately in the owner's password manager.
+6. Put the runtime URL, migration URL, and one generated 32-byte master key in `/opt/companion/secrets/database_url`, `/opt/companion/secrets/migration_database_url`, and `/opt/companion/secrets/master_key`, owned by root and mode `0400`. The deploy script uses the migration login only for migrations; the daemon always uses the least-privilege runtime login. Save the master key separately in the owner's password manager.
+
+   On a live server, `sudo scripts/bootstrap-live-secrets.sh PROJECT_REF` performs this step without moving plaintext credentials through the local development machine. It prompts for the Supabase bootstrap password with terminal echo disabled, creates the two least-privilege login roles, and writes their URLs and the master key directly to the root-only secret directory.
 7. Copy `compose.yaml`, `scripts/deploy.sh`, and a non-secret `.env` to `/opt/companion/app`. Set `COMPANION_IMAGE` to an immutable release tag or digest—not `latest`.
-8. Run the migrations with the migration-role URL, replace the file with the runtime-role URL, then run onboarding interactively inside the container. The Telegram login code and optional 2FA password are terminal inputs; the resulting session is encrypted into Supabase.
+8. Run `scripts/deploy.sh`; it uses the migration-role secret only for the migration command, then starts the daemon with the runtime-role secret. Run onboarding interactively inside the container. The Telegram login code and optional 2FA password are terminal inputs; the resulting session is encrypted into Supabase.
 9. Start the service, then run `tailscale serve 3210`. Tailscale documents that Serve is [private to the tailnet](https://tailscale.com/docs/features/tailscale-serve) and recommends localhost-bound backends.
 10. Send the one-time pairing phrase from the owner's personal Telegram account to the companion account.
 

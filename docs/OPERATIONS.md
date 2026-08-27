@@ -12,15 +12,17 @@ Save the recovery key in the owner's password manager before continuing. Do not 
 
 ## 2. Supabase
 
-Create the project in the exact `us-west-1` region. In the SQL editor, apply `migrations/001_initial.sql` as the bootstrap database user. From a trusted interactive `psql` session, run:
+Create the project in the exact `us-west-1` region. In the SQL editor, apply `migrations/001_initial.sql` as the bootstrap database user. Prefer running the live bootstrap helper directly on the Droplet; it keeps generated passwords and the master key off the development machine:
 
 ```sh
-psql '<bootstrap-session-or-direct-connection>' -f infra/supabase/bootstrap-logins.psql
+sudo scripts/bootstrap-live-secrets.sh PROJECT_REF
 ```
+
+For local development only, `infra/supabase/bootstrap-logins.psql` remains available for a trusted interactive `psql` session.
 
 Use the Connect dialog to construct session-mode pooler strings on port 5432 for the custom roles. For Supavisor, the username includes the role and project reference. Test that the runtime user can read/write application tables but cannot read `companion.schema_migrations`, create schema objects, or access unrelated schemas.
 
-Use the migration login only for `migrate`; keep its URL in the secret file only for the duration of migration, then replace that file with the runtime URL.
+Use the migration login only for `migrate`. Keep its URL in the separate root-only `migration_database_url` file; the long-running daemon mounts and uses `database_url` instead.
 
 ## 3. Droplet
 
@@ -47,11 +49,11 @@ Confirm Tailscale SSH from a second terminal before applying Terraform with an e
 
 ## 4. Secrets and deployment
 
-On the server, create the two secret files as root with `0400` permissions. Compose mounts them into the non-root container; their values never enter environment variables or the image.
+On the server, create the runtime URL, migration URL, and master-key secret files as root with `0400` permissions. Compose mounts them into the non-root container; their values never enter environment variables or the image.
 
 Create `/opt/companion/app/.env` from `.env.example`, but omit `DATABASE_URL` and `MASTER_KEY_BASE64`. Set an immutable `COMPANION_IMAGE`, the installation UUID, key version, models, and spend cap.
 
-Run migrations using the migration connection, then install the runtime connection. Deploy:
+Deploy; the script overrides the connection only for the migration command and starts the daemon with the runtime connection:
 
 ```sh
 sudo bash /opt/companion/app/scripts/deploy.sh

@@ -23,6 +23,7 @@ services:
       - no-new-privileges:true
     secrets:
       - database_url
+      - migration_database_url
       - master_key
     deploy:
       resources:
@@ -36,5 +37,7 @@ services:
 secrets:
   database_url:
     file: /opt/companion/secrets/database_url
+  migration_database_url:
+    file: /opt/companion/secrets/migration_database_url
   master_key:
     file: /opt/companion/secrets/master_key
