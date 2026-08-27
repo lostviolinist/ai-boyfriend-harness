@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim AS build
+FROM node:25-bookworm-slim AS build
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN corepack enable
 WORKDIR /app
@@ -9,7 +9,7 @@ COPY src ./src
 COPY migrations ./migrations
 RUN pnpm build && pnpm prune --prod
 
-FROM node:24-bookworm-slim AS runtime
+FROM node:25-bookworm-slim AS runtime
 ENV NODE_ENV=production
 RUN groupadd --gid 10001 companion && useradd --uid 10001 --gid companion --no-create-home --shell /usr/sbin/nologin companion
 WORKDIR /app
