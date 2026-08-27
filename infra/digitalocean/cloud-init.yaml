@@ -25,6 +25,8 @@ runcmd:
   - systemctl restart systemd-journald
   - install -d -m 0750 -o root -g root /opt/companion/secrets
   - install -d -m 0755 -o root -g root /opt/companion/app
+  - curl -fsSL https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o /opt/companion/app/supabase-ca.crt
+  - chmod 0444 /opt/companion/app/supabase-ca.crt
   - usermod -aG docker companion-admin
   - sysctl -w vm.swappiness=10
   - fallocate -l 1G /swapfile

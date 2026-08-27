@@ -49,7 +49,7 @@ Confirm Tailscale SSH from a second terminal before applying Terraform with an e
 
 ## 4. Secrets and deployment
 
-On the server, create the runtime URL, migration URL, and master-key secret files as root with `0400` permissions. Compose mounts them into the non-root container; their values never enter environment variables or the image.
+On the server, create the runtime URL, migration URL, and master-key secret files as root, group `10001`, with `0440` permissions. Group `10001` is the image's dedicated non-login user, so Compose can mount the files into the non-root container while ordinary VM users remain unable to read them. Their values never enter environment variables or the image. Mount `/opt/companion/app/supabase-ca.crt` read-only and use `sslmode=verify-full` plus `sslrootcert=/app/supabase-ca.crt` in both database URLs.
 
 Create `/opt/companion/app/.env` from `.env.example`, but omit `DATABASE_URL` and `MASTER_KEY_BASE64`. Set an immutable `COMPANION_IMAGE`, the installation UUID, key version, models, and spend cap.
 

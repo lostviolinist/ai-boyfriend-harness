@@ -21,6 +21,8 @@ services:
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
+    volumes:
+      - /opt/companion/app/supabase-ca.crt:/app/supabase-ca.crt:ro
     secrets:
       - database_url
       - migration_database_url
