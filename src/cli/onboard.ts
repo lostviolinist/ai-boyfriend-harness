@@ -3,7 +3,6 @@ import { TelegramClient, sessions } from "teleproto";
 import { loadConfig } from "../config.js";
 import { CryptoBox } from "../core/crypto.js";
 import { createPool } from "../db/client.js";
-import { migrate } from "../db/migrator.js";
 import { HarnessStore } from "../db/store.js";
 import { prompt, promptSecret } from "./terminal.js";
 
@@ -13,7 +12,6 @@ const crypto = new CryptoBox(config.MASTER_KEY_BASE64);
 const store = new HarnessStore(pool, crypto, config.INSTALLATION_ID, config.KEY_VERSION);
 
 try {
-  await migrate(pool, config.MIGRATIONS_DIR);
   await store.ensureInstallation("America/Los_Angeles");
 
   let apiId = Number(await store.getSecret("telegram_api_id"));
