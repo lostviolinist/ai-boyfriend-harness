@@ -23,7 +23,7 @@ jobs:
           tags: |
             type=ref,event=tag
             type=sha,format=long
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           push: true
